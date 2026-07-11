@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ratecraft — know what to charge</title>
+<meta name="description" content="Work out your minimum and recommended freelance rates from real numbers: income goals, time off, overhead, expenses, and tax.">
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --card: #ffffff;
+    --ink: #1c1b18;
+    --muted: #6f6b61;
+    --line: #e6e3dc;
+    --accent: #0e7a5f;
+    --accent-soft: #e3f2ec;
+    --warn: #b3552e;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(28,27,24,.05), 0 8px 24px rgba(28,27,24,.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body {
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 32px 20px 72px; }
+
+  header.site { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+  .brand { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+  .brand span { color: var(--accent); }
+  .tagline { color: var(--muted); font-size: .95rem; }
+
+  .hero { margin-bottom: 30px; max-width: 640px; }
+  .hero h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 10px; }
+  .hero p { color: var(--muted); font-size: 1.02rem; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .results { position: static !important; } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card + .card { margin-top: 20px; }
+  .card-head { padding: 18px 22px 0; }
+  .card-head h2 { font-size: 1.02rem; letter-spacing: -0.01em; }
+  .card-head p { color: var(--muted); font-size: .86rem; margin-top: 2px; }
+  .card-body { padding: 16px 22px 22px; }
+
+  .field { margin-top: 16px; }
+  .field:first-child { margin-top: 0; }
+  .field-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  label { font-size: .9rem; font-weight: 600; }
+  .hint { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+  .val {
+    font-variant-numeric: tabular-nums;
+    font-weight: 650; font-size: .92rem; color: var(--accent);
+    background: var(--accent-soft); border-radius: 8px; padding: 2px 9px; white-space: nowrap;
+  }
+  input[type="range"] {
+    width: 100%; margin-top: 10px; appearance: none; -webkit-appearance: none;
+    height: 6px; border-radius: 999px; background: var(--line); outline-offset: 4px; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none; -webkit-appearance: none;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--accent); border: 3px solid #fff;
+    box-shadow: 0 1px 4px rgba(28,27,24,.35); cursor: grab;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--accent); border: 3px solid #fff;
+    box-shadow: 0 1px 4px rgba(28,27,24,.35); cursor: grab;
+  }
+  input[type="number"], select {
+    font: inherit; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 9px;
+    padding: 8px 10px; width: 130px; background: #fff;
+  }
+  input[type="number"]:focus, select:focus, input[type="range"]:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+
+  .row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .row .field { flex: 1 1 180px; }
+
+  .results { position: sticky; top: 20px; }
+  .rate-hero { padding: 24px 22px 20px; text-align: left; }
+  .rate-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+  .rate-big { font-size: clamp(2.4rem, 6vw, 3.1rem); font-weight: 750; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--accent); line-height: 1.05; margin-top: 6px; }
+  .rate-big small { font-size: 1.05rem; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+  .rate-sub { margin-top: 4px; color: var(--muted); font-size: .88rem; }
+
+  .stat-list { border-top: 1px solid var(--line); }
+  .stat { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 22px; border-bottom: 1px solid var(--line); }
+  .stat:last-child { border-bottom: 0; }
+  .stat .k { font-size: .88rem; color: var(--muted); }
+  .stat .v { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .stat .v.warn { color: var(--warn); }
+
+  .quote-out {
+    margin-top: 14px; padding: 14px 16px; border-radius: 10px;
+    background: var(--accent-soft); border: 1px solid #cfe7dd;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  }
+  .quote-out .q { font-size: 1.35rem; font-weight: 750; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .quote-out .qk { font-size: .85rem; color: var(--muted); }
+
+  button.primary {
+    font: inherit; font-weight: 650; cursor: pointer;
+    background: var(--ink); color: #fff; border: 0; border-radius: 10px;
+    padding: 11px 18px; width: 100%; margin-top: 8px;
+    transition: transform .08s ease, background .15s ease;
+  }
+  button.primary:hover { background: #33312c; }
+  button.primary:active { transform: scale(.985); }
+
+  .note { font-size: .78rem; color: var(--muted); margin-top: 12px; }
+  footer { margin-top: 48px; color: var(--muted); font-size: .82rem; text-align: center; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(12px);
+    background: var(--ink); color: #fff; font-size: .88rem; font-weight: 600;
+    padding: 10px 18px; border-radius: 999px; opacity: 0; pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="brand">rate<span>craft</span></div>
+    <div class="tagline">the honest freelance rate calculator</div>
+  </header>
+
+  <section class="hero">
+    <h1>Stop guessing what to charge.</h1>
+    <p>Your rate isn't your old salary divided by 2,000. Ratecraft works backwards from the income you actually want — accounting for time off, unbillable hours, expenses, and tax — to give you a floor and a rate you can quote with a straight face.</p>
+  </section>
+
+  <div class="grid">
+    <div class="inputs">
+      <div class="card">
+        <div class="card-head">
+          <h2>Your goal</h2>
+          <p>What you want to take home, after tax and expenses.</p>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <div class="field-top">
+              <div>
+                <label for="income">Target take-home income / year</label>
+                <div class="hint">What lands in your pocket, not your revenue.</div>
+              </div>
+              <span class="val" id="incomeVal"></span>
+            </div>
+            <input type="range" id="income" min="20000" max="300000" step="5000" value="85000"
+                   aria-describedby="incomeVal">
+          </div>
+          <div class="row">
+            <div class="field">
+              <div class="field-top"><label for="currency">Currency</label></div>
+              <select id="currency" style="margin-top:8px">
+                <option value="USD" selected>$ USD</option>
+                <option value="EUR">€ EUR</option>
+                <option value="GBP">£ GBP</option>
+                <option value="CAD">$ CAD</option>
+                <option value="AUD">$ AUD</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-top">
+                <label for="tax">Effective tax rate</label>
+                <span class="val" id="taxVal"></span>
+              </div>
+              <input type="range" id="tax" min="0" max="55" step="1" value="28">
+              <div class="hint">Income + self-employment tax, combined.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Your time</h2>
+          <p>Be honest — nobody bills 40 hours a week.</p>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <div class="field-top">
+              <div>
+                <label for="billable">Billable hours / week</label>
+                <div class="hint">Client work only. Admin, sales, and email don't count.</div>
+              </div>
+              <span class="val" id="billableVal"></span>
+            </div>
+            <input type="range" id="billable" min="5" max="45" step="1" value="25">
+          </div>
+          <div class="field">
+            <div class="field-top">
+              <div>
+                <label for="weeksOff">Weeks not working / year</label>
+                <div class="hint">Holidays, sick days, dry spells between clients.</div>
+              </div>
+              <span class="val" id="weeksOffVal"></span>
+            </div>
+            <input type="range" id="weeksOff" min="0" max="16" step="1" value="6">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Your costs & cushion</h2>
+          <p>The stuff an employer used to pay for.</p>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <div class="field-top">
+              <div>
+                <label for="expenses">Business expenses / year</label>
+                <div class="hint">Software, gear, insurance, health cover, accountant, co-working.</div>
+              </div>
+              <span class="val" id="expensesVal"></span>
+            </div>
+            <input type="range" id="expenses" min="0" max="60000" step="500" value="9000">
+          </div>
+          <div class="field">
+            <div class="field-top">
+              <div>
+                <label for="buffer">Profit buffer</label>
+                <div class="hint">Margin for savings, slow months, and saying no to bad clients.</div>
+              </div>
+              <span class="val" id="bufferVal"></span>
+            </div>
+            <input type="range" id="buffer" min="0" max="40" step="1" value="15">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Quick project quote</h2>
+          <p>Turn your rate into a number you can send tonight.</p>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="field">
+              <div class="field-top">
+                <label for="projHours">Estimated hours</label>
+                <span class="val" id="projHoursVal"></span>
+              </div>
+              <input type="range" id="projHours" min="1" max="200" step="1" value="30">
+            </div>
+            <div class="field">
+              <div class="field-top">
+                <label for="rush">Timeline</label>
+              </div>
+              <select id="rush" style="margin-top:8px; width:100%">
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Tight (+25%)</option>
+                <option value="1.5">Rush (+50%)</option>
+              </select>
+            </div>
+          </div>
+          <div class="quote-out">
+            <div>
+              <div class="qk">Quote at your recommended rate</div>
+              <div class="q" id="quoteVal"></div>
+            </div>
+            <div style="text-align:right">
+              <div class="qk">Never below</div>
+              <div class="q" id="quoteFloorVal" style="font-size:1.05rem; color:var(--warn)"></div>
+            </div>
+          </div>
+          <div class="hint" style="margin-top:8px">Padding of ~15% for scope creep is already in your buffer — quote the whole number.</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="results">
+      <div class="card">
+        <div class="rate-hero">
+          <div class="rate-label">Your recommended rate</div>
+          <div class="rate-big"><span id="recRate"></span><small> /hour</small></div>
+          <div class="rate-sub">Floor: <strong id="floorRate"></strong>/hr — below this you're paying to work.</div>
+        </div>
+        <div class="stat-list">
+          <div class="stat"><span class="k">Day rate (7 hrs)</span><span class="v" id="dayRate"></span></div>
+          <div class="stat"><span class="k">Revenue you need / year</span><span class="v" id="revenue"></span></div>
+          <div class="stat"><span class="k">Billable hours / year</span><span class="v" id="hoursYear"></span></div>
+          <div class="stat"><span class="k">Equivalent employee salary</span><span class="v" id="salaryEq"></span></div>
+          <div class="stat"><span class="k">Cost of one unbilled hour</span><span class="v warn" id="hourCost"></span></div>
+        </div>
+        <div class="card-body" style="padding-top:14px">
+          <button class="primary" id="copyBtn" type="button">Copy my rate summary</button>
+          <p class="note">Estimates for planning, not tax advice. Your accountant gets the final word.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>Made for freelancers who'd rather be working than second-guessing. No signup, nothing leaves your browser.</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var el = {
+    income: $("income"), tax: $("tax"), billable: $("billable"),
+    weeksOff: $("weeksOff"), expenses: $("expenses"), buffer: $("buffer"),
+    projHours: $("projHours"), rush: $("rush"), currency: $("currency"),
+    incomeVal: $("incomeVal"), taxVal: $("taxVal"), billableVal: $("billableVal"),
+    weeksOffVal: $("weeksOffVal"), expensesVal: $("expensesVal"), bufferVal: $("bufferVal"),
+    projHoursVal: $("projHoursVal"),
+    recRate: $("recRate"), floorRate: $("floorRate"), dayRate: $("dayRate"),
+    revenue: $("revenue"), hoursYear: $("hoursYear"), salaryEq: $("salaryEq"),
+    hourCost: $("hourCost"), quoteVal: $("quoteVal"), quoteFloorVal: $("quoteFloorVal"),
+    copyBtn: $("copyBtn"), toast: $("toast")
+  };
+
+  var SYMBOLS = { USD: "$", EUR: "€", GBP: "£", CAD: "$", AUD: "$" };
+
+  function sym() { return SYMBOLS[el.currency.value] || "$"; }
+
+  function money(n, decimals) {
+    if (!isFinite(n)) return "—";
+    var d = decimals == null ? 0 : decimals;
+    return sym() + n.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  function compute() {
+    var income = +el.income.value;
+    var taxRate = +el.tax.value / 100;
+    var billableWk = +el.billable.value;
+    var weeksOff = +el.weeksOff.value;
+    var expenses = +el.expenses.value;
+    var buffer = +el.buffer.value / 100;
+
+    var weeksWorked = Math.max(1, 52 - weeksOff);
+    var hoursYear = billableWk * weeksWorked;
+
+    // Profit needed before tax so that take-home hits the target,
+    // then add deductible expenses back on top to get required revenue.
+    var preTaxProfit = taxRate >= 1 ? Infinity : income / (1 - taxRate);
+    var revenueNeeded = preTaxProfit + expenses;
+
+    var floor = revenueNeeded / hoursYear;
+    var rec = floor * (1 + buffer);
+
+    // What a salaried job would have to pay (pre-tax) to match the target take-home.
+    var salaryEq = preTaxProfit;
+
+    return {
+      hoursYear: hoursYear,
+      revenueNeeded: revenueNeeded,
+      floor: floor,
+      rec: rec,
+      salaryEq: salaryEq
+    };
+  }
+
+  function render() {
+    var r = compute();
+
+    el.incomeVal.textContent = money(+el.income.value);
+    el.taxVal.textContent = el.tax.value + "%";
+    el.billableVal.textContent = el.billable.value + " hrs";
+    el.weeksOffVal.textContent = el.weeksOff.value + " wks";
+    el.expensesVal.textContent = money(+el.expenses.value);
+    el.bufferVal.textContent = "+" + el.buffer.value + "%";
+    el.projHoursVal.textContent = el.projHours.value + " hrs";
+
+    el.recRate.textContent = money(r.rec);
+    el.floorRate.textContent = money(r.floor);
+    el.dayRate.textContent = money(r.rec * 7);
+    el.revenue.textContent = money(r.revenueNeeded);
+    el.hoursYear.textContent = r.hoursYear.toLocaleString() + " hrs";
+    el.salaryEq.textContent = money(r.salaryEq);
+    el.hourCost.textContent = money(r.floor);
+
+    var rush = +el.rush.value;
+    var hours = +el.projHours.value;
+    el.quoteVal.textContent = money(Math.ceil((r.rec * hours * rush) / 50) * 50);
+    el.quoteFloorVal.textContent = money(Math.ceil((r.floor * hours) / 50) * 50);
+  }
+
+  function summaryText() {
+    var r = compute();
+    return [
+      "My freelance rates (via Ratecraft)",
+      "",
+      "Recommended hourly rate: " + money(r.rec),
+      "Absolute floor: " + money(r.floor) + "/hr",
+      "Day rate (7 hrs): " + money(r.rec * 7),
+      "",
+      "Based on: " + money(+el.income.value) + " target take-home, " +
+        el.billable.value + " billable hrs/week, " +
+        el.weeksOff.value + " weeks off, " +
+        money(+el.expenses.value) + " expenses, " +
+        el.tax.value + "% tax, +" + el.buffer.value + "% buffer.",
+      "Revenue needed per year: " + money(r.revenueNeeded)
+    ].join("\n");
+  }
+
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    window.clearTimeout(showToast._t);
+    showToast._t = window.setTimeout(function () {
+      el.toast.classList.remove("show");
+    }, 1800);
+  }
+
+  function copySummary() {
+    var text = summaryText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { showToast("Copied to clipboard"); },
+        function () { fallbackCopy(text); }
+      );
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast("Copied to clipboard");
+    } catch (e) {
+      showToast("Copy failed — select it manually");
+    }
+    document.body.removeChild(ta);
+  }
+
+  ["income", "tax", "billable", "weeksOff", "expenses", "buffer", "projHours"].forEach(function (id) {
+    el[id].addEventListener("input", render);
+  });
+  el.rush.addEventListener("change", render);
+  el.currency.addEventListener("change", render);
+  el.copyBtn.addEventListener("click", copySummary);
+
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "c" &&
+        !window.getSelection().toString() &&
+        document.activeElement.tagName !== "INPUT" &&
+        document.activeElement.tagName !== "SELECT") {
+      copySummary();
+      e.preventDefault();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
